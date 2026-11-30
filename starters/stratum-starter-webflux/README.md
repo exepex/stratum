@@ -349,9 +349,8 @@ auto-configuration, so both beans of each type are created. For `ErrorResponseFa
 `ErrorAttributes`, the company's bean wins: it is the one injected, and Stratum's bean, a fallback,
 is created but not used. An `ErrorWebExceptionHandler` is not injected: WebFlux runs every handler in
 order, so Stratum's, at order -1, answers a failed request first, unless the company's handler has a
-lower order, such as `@Order(-2)`. To have the company's handler answer otherwise, the company orders
-its auto-configuration before Stratum's with `beforeName`, or the service sets
-`stratum.web.enabled=false`.
+lower order, such as `@Order(-2)`. When the company orders its auto-configuration before Stratum's
+with `beforeName`, Stratum's handler is not created.
 
 ## Switch it on or off
 
