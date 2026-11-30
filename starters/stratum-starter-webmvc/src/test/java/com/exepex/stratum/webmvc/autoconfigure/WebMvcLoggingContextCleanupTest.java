@@ -8,11 +8,11 @@ import com.exepex.stratum.webmvc.ServletRequestMdcCleanupFilter;
 import com.exepex.stratum.webmvc.ServletRequestMdcCleanupListener;
 import com.exepex.stratum.webmvc.testsupport.WebMvcRequestFieldsRunners;
 import jakarta.servlet.DispatcherType;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.assertj.ApplicationContextAssertProvider;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
@@ -58,13 +58,7 @@ class WebMvcLoggingContextCleanupTest {
         .withBean(MDC_CLEANUP_FILTER, FilterRegistrationBean.class, () -> serviceFilter)
         .withBean(
             MDC_CLEANUP_LISTENER, ServletListenerRegistrationBean.class, () -> serviceListener)
-        .run(
-            context ->
-                assertThat(
-                        List.of(
-                            context.getBean(MDC_CLEANUP_FILTER),
-                            context.getBean(MDC_CLEANUP_LISTENER)))
-                    .containsExactly(serviceFilter, serviceListener));
+        .run(context -> assertUsesCleanupBeans(context, serviceFilter, serviceListener));
   }
 
   @Test
@@ -74,13 +68,17 @@ class WebMvcLoggingContextCleanupTest {
         .withConfiguration(AutoConfigurations.of(CompanyCleanupAutoConfiguration.class))
         .run(
             context ->
-                assertThat(
-                        List.of(
-                            context.getBean(MDC_CLEANUP_FILTER),
-                            context.getBean(MDC_CLEANUP_LISTENER)))
-                    .containsExactly(
-                        CompanyCleanupAutoConfiguration.CLEANUP_FILTER,
-                        CompanyCleanupAutoConfiguration.CLEANUP_LISTENER));
+                assertUsesCleanupBeans(
+                    context,
+                    CompanyCleanupAutoConfiguration.CLEANUP_FILTER,
+                    CompanyCleanupAutoConfiguration.CLEANUP_LISTENER));
+  }
+
+  /** Checks that the given filter and listener registrations took the names of Stratum's. */
+  private void assertUsesCleanupBeans(
+      ApplicationContextAssertProvider<?, ?> context, Object filter, Object listener) {
+    assertThat(context).getBean(MDC_CLEANUP_FILTER).isSameAs(filter);
+    assertThat(context).getBean(MDC_CLEANUP_LISTENER).isSameAs(listener);
   }
 
   /** A company framework's auto-configuration that declares no order. */

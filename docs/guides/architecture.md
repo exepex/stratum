@@ -156,8 +156,8 @@ stratum-starter-http-client/
   scanning), with explicit ordering against Spring Boot's own. They sort after auto-configurations
   that declare no order, so a company framework's beans are created first and Stratum's back off
   (see [ADR 0023](../adr/0023-stratum-next-to-a-company-framework.md)). The web starters' error
-  auto-configurations, ordered before Spring Boot's, are the exception: there both beans exist and
-  the company's is injected
+  auto-configurations, ordered before Spring Boot's, are the exception: there both beans exist, the
+  company's is injected, and a WebFlux error handler answers by its order
   ([Rule 2](company-framework.md#rule-2-the-companys-bean-wins)).
 
 ## What happens at startup
