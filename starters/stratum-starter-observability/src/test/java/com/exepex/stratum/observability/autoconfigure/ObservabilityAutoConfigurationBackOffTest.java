@@ -56,7 +56,10 @@ class ObservabilityAutoConfigurationBackOffTest {
         .withBean(RequestErrorCodeFilter.class, () -> serviceFilter)
         .run(
             context ->
-                assertThat(context.getBean(RequestErrorCodeFilter.class)).isSameAs(serviceFilter));
+                assertThat(context)
+                    .hasSingleBean(RequestErrorCodeFilter.class)
+                    .getBean(RequestErrorCodeFilter.class)
+                    .isSameAs(serviceFilter));
   }
 
   @Test
@@ -99,11 +102,26 @@ class ObservabilityAutoConfigurationBackOffTest {
       CorrelationIdRecorder recorder,
       MeterProvider meterProvider,
       HealthProbeTracingHandler probeHandler) {
-    assertThat(context.getBean(TelemetryUrlFilter.class)).isSameAs(filter);
-    assertThat(context.getBean(MetricTagGuard.class)).isSameAs(guard);
-    assertThat(context.getBean(CorrelationIdRecorder.class)).isSameAs(recorder);
-    assertThat(context.getBean(MeterProvider.class)).isSameAs(meterProvider);
-    assertThat(context.getBean(HealthProbeTracingHandler.class)).isSameAs(probeHandler);
+    assertThat(context)
+        .hasSingleBean(TelemetryUrlFilter.class)
+        .getBean(TelemetryUrlFilter.class)
+        .isSameAs(filter);
+    assertThat(context)
+        .hasSingleBean(MetricTagGuard.class)
+        .getBean(MetricTagGuard.class)
+        .isSameAs(guard);
+    assertThat(context)
+        .hasSingleBean(CorrelationIdRecorder.class)
+        .getBean(CorrelationIdRecorder.class)
+        .isSameAs(recorder);
+    assertThat(context)
+        .hasSingleBean(MeterProvider.class)
+        .getBean(MeterProvider.class)
+        .isSameAs(meterProvider);
+    assertThat(context)
+        .hasSingleBean(HealthProbeTracingHandler.class)
+        .getBean(HealthProbeTracingHandler.class)
+        .isSameAs(probeHandler);
     // The provider is also the binder of the dropped-span counter: without it, no counter.
     assertThat(context).doesNotHaveBean(DroppedSpanMeterProvider.class);
   }

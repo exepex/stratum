@@ -147,9 +147,11 @@ class JmsObservationAutoConfigurationTest {
   private void assertUsesServiceObservers(AssertableApplicationContext context) {
     assertThat(context)
         .hasSingleBean(JmsBeanObserver.class)
-        .hasSingleBean(JmsListenerContainerObserver.class);
-    assertThat(context.getBean(JmsBeanObserver.class)).isSameAs(ServiceObservers.BEAN_OBSERVER);
-    assertThat(context.getBean(JmsListenerContainerObserver.class))
+        .getBean(JmsBeanObserver.class)
+        .isSameAs(ServiceObservers.BEAN_OBSERVER);
+    assertThat(context)
+        .hasSingleBean(JmsListenerContainerObserver.class)
+        .getBean(JmsListenerContainerObserver.class)
         .isSameAs(ServiceObservers.LISTENER_OBSERVER);
   }
 

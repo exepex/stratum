@@ -83,7 +83,10 @@ class BaggageAllowListAutoConfigurationTest {
           .withBean(BaggageAllowList.class, () -> SERVICE_ALLOW_LIST)
           .run(
               context ->
-                  assertThat(context.getBean(BaggageAllowList.class)).isSameAs(SERVICE_ALLOW_LIST));
+                  assertThat(context)
+                      .hasSingleBean(BaggageAllowList.class)
+                      .getBean(BaggageAllowList.class)
+                      .isSameAs(SERVICE_ALLOW_LIST));
     }
 
     @Test
@@ -97,7 +100,9 @@ class BaggageAllowListAutoConfigurationTest {
                   CompanyAllowListAutoConfiguration.class))
           .run(
               context ->
-                  assertThat(context.getBean(BaggageAllowList.class))
+                  assertThat(context)
+                      .hasSingleBean(BaggageAllowList.class)
+                      .getBean(BaggageAllowList.class)
                       .isSameAs(CompanyAllowListAutoConfiguration.ALLOW_LIST));
     }
   }

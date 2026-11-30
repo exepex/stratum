@@ -184,7 +184,8 @@ When several customizers of the same type exist, Spring applies them in `@Order`
 
 Every bean Stratum creates is marked `@ConditionalOnMissingBean`. If your application defines a bean
 of the same type, Stratum's version is not created and yours is used. The same holds for a bean from
-your company's framework; see
+your company's framework, except for the web starters' error beans: Stratum's are created too, and
+the company's is the one injected, or, for a WebFlux error handler, the one ordered first answers; see
 [Using Stratum with a company framework](../guides/company-framework.md#rule-2-the-companys-bean-wins).
 The one exception is the routing data source, which stops startup instead
 ([ADR 0023](../adr/0023-stratum-next-to-a-company-framework.md)).

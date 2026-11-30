@@ -8,6 +8,7 @@ import com.exepex.stratum.web.BackwardCompatibleModeReport;
 import com.exepex.stratum.web.BootErrorBodyCounter;
 import com.exepex.stratum.web.ErrorResponseFactory;
 import com.exepex.stratum.web.WebConstants;
+import com.exepex.stratum.web.WebErrorCode;
 import com.exepex.stratum.web.WebProperties;
 import com.exepex.stratum.web.WebPropertiesCustomizer;
 import com.exepex.stratum.webflux.ProblemDetailIdsInterceptor;
@@ -29,7 +30,16 @@ import org.springframework.boot.webflux.autoconfigure.error.ErrorWebFluxAutoConf
 import org.springframework.boot.webflux.error.DefaultErrorAttributes;
 import org.springframework.boot.webflux.error.ErrorAttributes;
 import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
+import org.springframework.mock.http.server.reactive.MockServerHttpResponse;
+import org.springframework.mock.web.server.MockServerWebExchange;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.adapter.WebHttpHandlerBuilder;
+import reactor.core.publisher.Mono;
 
 @DisplayName("WebFluxErrorResponsesAutoConfiguration creates the WebFlux error handling beans")
 class WebFluxErrorResponsesAutoConfigurationTest {
@@ -125,18 +135,24 @@ class WebFluxErrorResponsesAutoConfigurationTest {
               context -> {
                 assertThat(context)
                     .hasSingleBean(ErrorResponseFactory.class)
+                    .getBean(ErrorResponseFactory.class)
+                    .isSameAs(serviceFactory);
+                assertThat(context)
                     .hasSingleBean(ErrorAttributes.class)
-                    .hasSingleBean(ErrorWebExceptionHandler.class);
-                assertThat(context.getBean(ErrorResponseFactory.class)).isSameAs(serviceFactory);
-                assertThat(context.getBean(ErrorAttributes.class)).isSameAs(serviceErrorAttributes);
-                assertThat(context.getBean(ErrorWebExceptionHandler.class))
+                    .getBean(ErrorAttributes.class)
+                    .isSameAs(serviceErrorAttributes);
+                assertThat(context)
+                    .hasSingleBean(ErrorWebExceptionHandler.class)
+                    .getBean(ErrorWebExceptionHandler.class)
                     .isSameAs(serviceHandler);
               });
     }
 
     @Test
-    @DisplayName("a company framework's auto-configuration with no order wins over Stratum's")
-    void companyBeansWin() {
+    @DisplayName(
+        "a company framework's auto-configuration with no order wins: its beans are the ones"
+            + " injected, though Stratum's, ordered before Spring Boot's, are also created")
+    void companyBeansAreInjected() {
       new ReactiveWebApplicationContextRunner()
           .withConfiguration(
               AutoConfigurations.of(
@@ -151,6 +167,47 @@ class WebFluxErrorResponsesAutoConfigurationTest {
                 assertThat(context.getBean(ErrorAttributes.class))
                     .isSameAs(CompanyBeansAutoConfiguration.ERROR_ATTRIBUTES);
               });
+    }
+
+    @Test
+    @DisplayName(
+        "a company framework's error handler with no order earlier than Stratum's does not answer:"
+            + " WebFlux runs every handler in order, and Stratum's, at -1, answers first")
+    void stratumHandlerAnswersBeforeCompanyHandler() {
+      companyRunner(CompanyHandlerAutoConfiguration.class)
+          .run(
+              context ->
+                  assertThat(answerToMissingPath(context))
+                      .returns(HttpStatus.NOT_FOUND, MockServerHttpResponse::getStatusCode)
+                      .extracting(response -> response.getBodyAsString().block())
+                      .asString()
+                      .contains(WebErrorCode.NOT_FOUND.getCode()));
+    }
+
+    @Test
+    @DisplayName(
+        "a company framework's error handler ordered before -1 answers instead of Stratum's")
+    void earlierCompanyHandlerAnswers() {
+      companyRunner(EarlierCompanyHandlerAutoConfiguration.class)
+          .run(
+              context ->
+                  assertThat(answerToMissingPath(context).getStatusCode())
+                      .isEqualTo(HttpStatus.I_AM_A_TEAPOT));
+    }
+
+    /** Returns a reactive application with the given company auto-configuration after Stratum's. */
+    private ReactiveWebApplicationContextRunner companyRunner(Class<?> companyConfiguration) {
+      return contextRunner.withConfiguration(AutoConfigurations.of(companyConfiguration));
+    }
+
+    /** Sends a request to a path no handler serves and returns the response it got. */
+    private MockServerHttpResponse answerToMissingPath(ApplicationContext context) {
+      var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/missing"));
+      WebHttpHandlerBuilder.applicationContext(context)
+          .build()
+          .handle(exchange.getRequest(), exchange.getResponse())
+          .block();
+      return exchange.getResponse();
     }
   }
 
@@ -213,6 +270,56 @@ class WebFluxErrorResponsesAutoConfigurationTest {
     @Bean
     ErrorAttributes companyErrorAttributes() {
       return ERROR_ATTRIBUTES;
+    }
+  }
+
+  /** A company framework's auto-configuration whose error handler has no order. */
+  @AutoConfiguration
+  static class CompanyHandlerAutoConfiguration {
+
+    /**
+     * Returns the company's error handler.
+     *
+     * @return the handler, which answers 418
+     */
+    @Bean
+    ErrorWebExceptionHandler companyErrorWebExceptionHandler() {
+      return new TeapotErrorHandler();
+    }
+  }
+
+  /** A company framework's auto-configuration whose error handler runs before Stratum's. */
+  @AutoConfiguration
+  static class EarlierCompanyHandlerAutoConfiguration {
+
+    /**
+     * Returns the company's error handler, ordered before Stratum's at -1.
+     *
+     * @return the handler, which answers 418
+     */
+    @Bean
+    @Order(-2)
+    ErrorWebExceptionHandler companyErrorWebExceptionHandler() {
+      return new TeapotErrorHandler();
+    }
+  }
+
+  /**
+   * A company's error handler that answers every failure with 418, so the test sees who answered.
+   */
+  static class TeapotErrorHandler implements ErrorWebExceptionHandler {
+
+    /**
+     * Answers the failed request with 418.
+     *
+     * @param exchange the failed request and its response
+     * @param failure what failed
+     * @return when the response is complete
+     */
+    @Override
+    public Mono<Void> handle(ServerWebExchange exchange, Throwable failure) {
+      exchange.getResponse().setStatusCode(HttpStatus.I_AM_A_TEAPOT);
+      return exchange.getResponse().setComplete();
     }
   }
 }

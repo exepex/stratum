@@ -89,12 +89,15 @@ class LinkedWorkAutoConfigurationTest {
   private void assertUsesServiceLinkedWorkBeans(AssertableApplicationContext context) {
     assertThat(context)
         .hasSingleBean(LinkedWorkTracingHandler.class)
-        .hasSingleBean(LinkedWork.class)
-        .hasSingleBean(ReactiveLinkedWork.class);
-    assertThat(context.getBean(LinkedWorkTracingHandler.class))
+        .getBean(LinkedWorkTracingHandler.class)
         .isSameAs(ServiceLinkedWorkBeans.HANDLER);
-    assertThat(context.getBean(LinkedWork.class)).isSameAs(ServiceLinkedWorkBeans.HELPER);
-    assertThat(context.getBean(ReactiveLinkedWork.class))
+    assertThat(context)
+        .hasSingleBean(LinkedWork.class)
+        .getBean(LinkedWork.class)
+        .isSameAs(ServiceLinkedWorkBeans.HELPER);
+    assertThat(context)
+        .hasSingleBean(ReactiveLinkedWork.class)
+        .getBean(ReactiveLinkedWork.class)
         .isSameAs(ServiceLinkedWorkBeans.REACTIVE_HELPER);
   }
 

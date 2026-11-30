@@ -63,7 +63,12 @@ class LoggingAutoConfigurationTest {
 
       contextRunner
           .withBean(LogRedaction.class, () -> serviceMarker)
-          .run(context -> assertThat(context.getBean(LogRedaction.class)).isSameAs(serviceMarker));
+          .run(
+              context ->
+                  assertThat(context)
+                      .hasSingleBean(LogRedaction.class)
+                      .getBean(LogRedaction.class)
+                      .isSameAs(serviceMarker));
     }
   }
 
@@ -137,9 +142,17 @@ class LoggingAutoConfigurationTest {
           .withBean(WorkflowAspect.class, () -> serviceAspect)
           .run(
               context -> {
-                assertThat(context.getBean(Workflows.class)).isSameAs(serviceWorkflows);
-                assertThat(context.getBean(WorkflowAspect.class)).isSameAs(serviceAspect);
-                assertThat(context.getBean(ReactiveWorkflows.class))
+                assertThat(context)
+                    .hasSingleBean(Workflows.class)
+                    .getBean(Workflows.class)
+                    .isSameAs(serviceWorkflows);
+                assertThat(context)
+                    .hasSingleBean(WorkflowAspect.class)
+                    .getBean(WorkflowAspect.class)
+                    .isSameAs(serviceAspect);
+                assertThat(context)
+                    .hasSingleBean(ReactiveWorkflows.class)
+                    .getBean(ReactiveWorkflows.class)
                     .isSameAs(serviceReactiveWorkflows);
               });
     }
@@ -153,11 +166,17 @@ class LoggingAutoConfigurationTest {
                   LoggingAutoConfiguration.class, CompanyBeansAutoConfiguration.class))
           .run(
               context -> {
-                assertThat(context.getBean(Workflows.class))
+                assertThat(context)
+                    .hasSingleBean(Workflows.class)
+                    .getBean(Workflows.class)
                     .isSameAs(CompanyBeansAutoConfiguration.WORKFLOWS);
-                assertThat(context.getBean(WorkflowAspect.class))
+                assertThat(context)
+                    .hasSingleBean(WorkflowAspect.class)
+                    .getBean(WorkflowAspect.class)
                     .isSameAs(CompanyBeansAutoConfiguration.ASPECT);
-                assertThat(context.getBean(ReactiveWorkflows.class))
+                assertThat(context)
+                    .hasSingleBean(ReactiveWorkflows.class)
+                    .getBean(ReactiveWorkflows.class)
                     .isSameAs(CompanyBeansAutoConfiguration.REACTIVE_WORKFLOWS);
               });
     }
