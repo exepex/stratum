@@ -78,7 +78,8 @@ class ExceptionFreeSpansAutoConfigurationTest {
   /** Checks that the service's post-processor is used and the exporters are not wrapped. */
   private void assertUsesServiceBean(AssertableApplicationContext context) {
     assertWrapsNothing(context);
-    assertThat(context.getBean(ObservabilityConstants.EXCEPTION_FREE_SPANS))
+    assertThat(context)
+        .getBean(ObservabilityConstants.EXCEPTION_FREE_SPANS)
         .isSameAs(ServiceSpanBeans.POST_PROCESSOR);
   }
 

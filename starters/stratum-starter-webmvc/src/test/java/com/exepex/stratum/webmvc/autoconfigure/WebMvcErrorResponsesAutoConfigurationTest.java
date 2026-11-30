@@ -27,6 +27,7 @@ import org.springframework.boot.test.context.assertj.AssertableWebApplicationCon
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration;
 import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
 import org.springframework.boot.webmvc.error.ErrorAttributes;
@@ -134,14 +135,22 @@ class WebMvcErrorResponsesAutoConfigurationTest {
           .withBean(ErrorAttributes.class, () -> serviceErrorAttributes)
           .run(
               context -> {
-                assertThat(context.getBean(ErrorResponseFactory.class)).isSameAs(serviceFactory);
-                assertThat(context.getBean(ErrorAttributes.class)).isSameAs(serviceErrorAttributes);
+                assertThat(context)
+                    .hasSingleBean(ErrorResponseFactory.class)
+                    .getBean(ErrorResponseFactory.class)
+                    .isSameAs(serviceFactory);
+                assertThat(context)
+                    .hasSingleBean(ErrorAttributes.class)
+                    .getBean(ErrorAttributes.class)
+                    .isSameAs(serviceErrorAttributes);
               });
     }
 
     @Test
-    @DisplayName("a company framework's auto-configuration with no order wins over Stratum's")
-    void companyBeansWin() {
+    @DisplayName(
+        "a company framework's auto-configuration with no order wins: its beans are the ones"
+            + " injected, though Stratum's, ordered before Spring Boot's, are also created")
+    void companyBeansAreInjected() {
       new WebApplicationContextRunner()
           .withConfiguration(
               AutoConfigurations.of(
@@ -149,6 +158,7 @@ class WebMvcErrorResponsesAutoConfigurationTest {
                   JacksonAutoConfiguration.class,
                   DispatcherServletAutoConfiguration.class,
                   ErrorMvcAutoConfiguration.class,
+                  WebMvcAutoConfiguration.class,
                   CompanyBeansAutoConfiguration.class))
           .run(
               context -> {

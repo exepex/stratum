@@ -125,18 +125,24 @@ class WebFluxErrorResponsesAutoConfigurationTest {
               context -> {
                 assertThat(context)
                     .hasSingleBean(ErrorResponseFactory.class)
+                    .getBean(ErrorResponseFactory.class)
+                    .isSameAs(serviceFactory);
+                assertThat(context)
                     .hasSingleBean(ErrorAttributes.class)
-                    .hasSingleBean(ErrorWebExceptionHandler.class);
-                assertThat(context.getBean(ErrorResponseFactory.class)).isSameAs(serviceFactory);
-                assertThat(context.getBean(ErrorAttributes.class)).isSameAs(serviceErrorAttributes);
-                assertThat(context.getBean(ErrorWebExceptionHandler.class))
+                    .getBean(ErrorAttributes.class)
+                    .isSameAs(serviceErrorAttributes);
+                assertThat(context)
+                    .hasSingleBean(ErrorWebExceptionHandler.class)
+                    .getBean(ErrorWebExceptionHandler.class)
                     .isSameAs(serviceHandler);
               });
     }
 
     @Test
-    @DisplayName("a company framework's auto-configuration with no order wins over Stratum's")
-    void companyBeansWin() {
+    @DisplayName(
+        "a company framework's auto-configuration with no order wins: its beans are the ones"
+            + " injected, though Stratum's, ordered before Spring Boot's, are also created")
+    void companyBeansAreInjected() {
       new ReactiveWebApplicationContextRunner()
           .withConfiguration(
               AutoConfigurations.of(

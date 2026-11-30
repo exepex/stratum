@@ -73,7 +73,8 @@ class DataJpaRoutingAutoConfigurationTest {
           .withUserConfiguration(ServiceRegistrar.class)
           .run(
               context ->
-                  assertThat(context.getBean(DataJpaConstants.ROUTING_REGISTRAR))
+                  assertThat(context)
+                      .getBean(DataJpaConstants.ROUTING_REGISTRAR)
                       .isSameAs(ServiceRegistrar.REGISTRAR));
     }
   }

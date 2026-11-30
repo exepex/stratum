@@ -157,7 +157,12 @@ class RedisRetryGateAutoConfigurationTest {
       var serviceGate = mock(RedisRetryGate.class);
       contextRunner
           .withBean(RedisRetryGate.class, () -> serviceGate)
-          .run(context -> assertThat(context).getBean(RedisRetryGate.class).isSameAs(serviceGate));
+          .run(
+              context ->
+                  assertThat(context)
+                      .hasSingleBean(RedisRetryGate.class)
+                      .getBean(RedisRetryGate.class)
+                      .isSameAs(serviceGate));
     }
 
     @Test
@@ -185,6 +190,7 @@ class RedisRetryGateAutoConfigurationTest {
     /** Checks that the company's gate, Lettuce customizer and gauge took Stratum's places. */
     private void assertCompanyBeansKept(AssertableApplicationContext context) {
       assertThat(context)
+          .hasSingleBean(RedisRetryGate.class)
           .getBean(RedisRetryGate.class)
           .isSameAs(CompanyRedisAutoConfiguration.GATE);
       assertThat(context)

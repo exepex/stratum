@@ -117,8 +117,10 @@ class ServletRouteLimitsAutoConfigurationTest {
           .withBean(RouteLimits.class, () -> serviceLimits)
           .run(
               context ->
-                  assertThat(context.getBeansOfType(RouteLimits.class).values())
-                      .containsExactly(serviceLimits));
+                  assertThat(context)
+                      .hasSingleBean(RouteLimits.class)
+                      .getBean(RouteLimits.class)
+                      .isSameAs(serviceLimits));
     }
 
     @Test
@@ -127,7 +129,7 @@ class ServletRouteLimitsAutoConfigurationTest {
       var serviceFilter = new FilterRegistrationBean<>();
       contextRunner
           .withBean(FILTER, FilterRegistrationBean.class, () -> serviceFilter)
-          .run(context -> assertThat(context.getBean(FILTER)).isSameAs(serviceFilter));
+          .run(context -> assertThat(context).getBean(FILTER).isSameAs(serviceFilter));
     }
 
     @Test
@@ -138,8 +140,10 @@ class ServletRouteLimitsAutoConfigurationTest {
           .withBean(ResilienceProperties.class, () -> serviceSettings)
           .run(
               context ->
-                  assertThat(context.getBeansOfType(ResilienceProperties.class).values())
-                      .containsExactly(serviceSettings));
+                  assertThat(context)
+                      .hasSingleBean(ResilienceProperties.class)
+                      .getBean(ResilienceProperties.class)
+                      .isSameAs(serviceSettings));
     }
 
     @Test
@@ -151,8 +155,10 @@ class ServletRouteLimitsAutoConfigurationTest {
           .withBean(RouteMeters.class, () -> serviceMeters)
           .run(
               context ->
-                  assertThat(context.getBeansOfType(RouteMeters.class).values())
-                      .containsExactly(serviceMeters));
+                  assertThat(context)
+                      .hasSingleBean(RouteMeters.class)
+                      .getBean(RouteMeters.class)
+                      .isSameAs(serviceMeters));
     }
 
     @Test
@@ -163,7 +169,8 @@ class ServletRouteLimitsAutoConfigurationTest {
           .withBean(ResilienceConstants.UNCOUNTED_PATHS, HealthProbePaths.class, () -> servicePaths)
           .run(
               context ->
-                  assertThat(context.getBean(ResilienceConstants.UNCOUNTED_PATHS))
+                  assertThat(context)
+                      .getBean(ResilienceConstants.UNCOUNTED_PATHS)
                       .isSameAs(servicePaths));
     }
 
@@ -174,7 +181,9 @@ class ServletRouteLimitsAutoConfigurationTest {
           .withConfiguration(AutoConfigurations.of(CompanyRouteLimitsAutoConfiguration.class))
           .run(
               context ->
-                  assertThat(context.getBean(RouteLimits.class))
+                  assertThat(context)
+                      .hasSingleBean(RouteLimits.class)
+                      .getBean(RouteLimits.class)
                       .isSameAs(CompanyRouteLimitsAutoConfiguration.ROUTE_LIMITS));
     }
   }

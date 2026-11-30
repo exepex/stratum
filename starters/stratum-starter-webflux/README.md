@@ -343,8 +343,10 @@ Each bean below is Stratum's only until you declare your own:
 | `RequestTimeLeft` | How the time left of the current request is read; the data starter reads it to end statements before the request's limit ([read the time left](../../docs/modules/web-timeouts.md#read-the-time-left)) |
 
 Stratum's error auto-configuration is ordered before Spring Boot's `ErrorWebFluxAutoConfiguration`, because its
-error attributes and error handler replace Spring Boot's. Your own beans, and those of a company framework whose
-auto-configuration declares no order, are still registered first and win.
+error attributes and error handler replace Spring Boot's. Your own beans are registered first, and Stratum's back off.
+A company framework's auto-configuration that declares no order runs after Stratum's error
+auto-configuration, so both beans of each type are created. The company's bean wins: it is the one
+injected, and Stratum's bean, a fallback, is created but not used.
 
 ## Switch it on or off
 

@@ -108,8 +108,10 @@ class CacheNameOnSpansAutoConfigurationTest {
     /** Checks that the given names and filter took Stratum's places. */
     private void assertKept(
         AssertableApplicationContext context, RedisCacheNames names, ObservationFilter filter) {
-      assertThat(context).hasSingleBean(RedisCacheNames.class);
-      assertThat(context).getBean(RedisCacheNames.class).isSameAs(names);
+      assertThat(context)
+          .hasSingleBean(RedisCacheNames.class)
+          .getBean(RedisCacheNames.class)
+          .isSameAs(names);
       assertThat(context).getBean(CacheConstants.CACHE_NAME_ON_SPANS).isSameAs(filter);
     }
   }

@@ -71,7 +71,12 @@ steps back. Stratum does this in three ways:
    stepping back ([ADR 0023](../adr/0023-stratum-next-to-a-company-framework.md)).
 2. **Stratum's auto-configurations run late.** Spring Boot creates auto-configured beans in a
    sorted order. Stratum's auto-configurations sort after every auto-configuration that does not
-   declare its own order, so the company's beans exist by the time Stratum checks for them.
+   declare its own order, so the company's beans exist by the time Stratum checks for them. The
+   error auto-configurations of the web starters are the exception: they run before Spring Boot's,
+   and so before a company auto-configuration without an order. Both beans then exist, and point 3
+   makes the company's the one injected
+   ([Spring MVC](../../starters/stratum-starter-webmvc/README.md),
+   [WebFlux](../../starters/stratum-starter-webflux/README.md)).
 3. **Every Stratum bean is a fallback.** If a company bean of the same type is created anyway, for
    example by a company auto-configuration that runs late and creates its bean without a
    condition, Spring injects the company's bean and not Stratum's (`@Fallback`). Code that injects
@@ -85,7 +90,7 @@ What this means in practice:
 | Where the company bean comes from | Result |
 | --- | --- |
 | A `@Configuration` class in the service, or a company class found by component scanning | The company's bean wins: Spring processes these before any auto-configuration |
-| A company auto-configuration without an order | The company's bean wins: it runs before Stratum's |
+| A company auto-configuration without an order | The company's bean wins: it runs before Stratum's, except the web starters' error auto-configurations, where both beans exist and the company's is injected (point 2 above) |
 | A company auto-configuration that also runs late and creates its bean without a condition | Both beans exist; the company's is injected because Stratum's is a fallback |
 | A company auto-configuration that also runs late and creates its bean only when none exists (`@ConditionalOnMissingBean`) | Stratum's bean wins, because the company's backs off. The company orders its auto-configuration before Stratum's with `beforeName`, or the service turns the Stratum module off |
 | A company bean of a different type that does the same job | Stratum cannot detect it; turn Stratum's part off (Rule 3) |

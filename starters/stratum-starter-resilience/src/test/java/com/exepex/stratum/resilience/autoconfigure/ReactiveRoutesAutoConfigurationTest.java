@@ -77,7 +77,10 @@ class ReactiveRoutesAutoConfigurationTest {
           .withBean(ReactiveRoutesCheck.class, () -> serviceCheck)
           .run(
               context ->
-                  assertThat(context.getBean(ReactiveRoutesCheck.class)).isSameAs(serviceCheck));
+                  assertThat(context)
+                      .hasSingleBean(ReactiveRoutesCheck.class)
+                      .getBean(ReactiveRoutesCheck.class)
+                      .isSameAs(serviceCheck));
     }
 
     @Test

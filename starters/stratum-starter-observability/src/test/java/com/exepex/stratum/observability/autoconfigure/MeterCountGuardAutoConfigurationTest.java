@@ -124,7 +124,10 @@ class MeterCountGuardAutoConfigurationTest {
           .withBean(MeterCountGuard.class, () -> SERVICE_GUARD)
           .run(
               context ->
-                  assertThat(context.getBean(MeterCountGuard.class)).isSameAs(SERVICE_GUARD));
+                  assertThat(context)
+                      .hasSingleBean(MeterCountGuard.class)
+                      .getBean(MeterCountGuard.class)
+                      .isSameAs(SERVICE_GUARD));
     }
 
     @Test
@@ -138,7 +141,9 @@ class MeterCountGuardAutoConfigurationTest {
                   CompanyGuardAutoConfiguration.class))
           .run(
               context ->
-                  assertThat(context.getBean(MeterCountGuard.class))
+                  assertThat(context)
+                      .hasSingleBean(MeterCountGuard.class)
+                      .getBean(MeterCountGuard.class)
                       .isSameAs(CompanyGuardAutoConfiguration.GUARD));
     }
   }

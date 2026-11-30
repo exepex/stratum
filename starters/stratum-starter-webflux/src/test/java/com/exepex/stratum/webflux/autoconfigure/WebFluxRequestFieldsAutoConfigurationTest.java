@@ -33,6 +33,7 @@ import org.junit.jupiter.params.provider.FieldSource;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
+import org.springframework.boot.test.context.assertj.ApplicationContextAssertProvider;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.ReactiveWebApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
@@ -186,7 +187,10 @@ class WebFluxRequestFieldsAutoConfigurationTest {
             .withBean(RequestFieldsReader.class, () -> serviceReader)
             .run(
                 context ->
-                    assertThat(context.getBean(RequestFieldsReader.class)).isSameAs(serviceReader));
+                    assertThat(context)
+                        .hasSingleBean(RequestFieldsReader.class)
+                        .getBean(RequestFieldsReader.class)
+                        .isSameAs(serviceReader));
       }
     }
 
@@ -202,11 +206,12 @@ class WebFluxRequestFieldsAutoConfigurationTest {
             .withBean(RequestLogWebFilter.class, () -> serviceFilter)
             .run(
                 context ->
-                    assertThat(
-                            List.of(
-                                context.getBean(RequestLogWriter.class),
-                                context.getBean(RequestLogWebFilter.class)))
-                        .containsExactly(serviceWriter, serviceFilter));
+                    assertUsesServiceBeans(
+                        context,
+                        RequestLogWriter.class,
+                        serviceWriter,
+                        RequestLogWebFilter.class,
+                        serviceFilter));
       }
     }
 
@@ -221,11 +226,12 @@ class WebFluxRequestFieldsAutoConfigurationTest {
           .withBean(RequestBodyLimitWebFilter.class, () -> serviceFilter)
           .run(
               context ->
-                  assertThat(
-                          List.of(
-                              context.getBean(RequestBodyLimits.class),
-                              context.getBean(RequestBodyLimitWebFilter.class)))
-                      .containsExactly(serviceLimits, serviceFilter));
+                  assertUsesServiceBeans(
+                      context,
+                      RequestBodyLimits.class,
+                      serviceLimits,
+                      RequestBodyLimitWebFilter.class,
+                      serviceFilter));
     }
 
     @Test
@@ -239,11 +245,12 @@ class WebFluxRequestFieldsAutoConfigurationTest {
             .withBean(ResponseTimeoutWebFilter.class, () -> serviceFilter)
             .run(
                 context ->
-                    assertThat(
-                            List.of(
-                                context.getBean(ResponseTimeouts.class),
-                                context.getBean(ResponseTimeoutWebFilter.class)))
-                        .containsExactly(serviceTimeouts, serviceFilter));
+                    assertUsesServiceBeans(
+                        context,
+                        ResponseTimeouts.class,
+                        serviceTimeouts,
+                        ResponseTimeoutWebFilter.class,
+                        serviceFilter));
       }
     }
 
@@ -254,9 +261,22 @@ class WebFluxRequestFieldsAutoConfigurationTest {
           .withConfiguration(AutoConfigurations.of(CompanyBeansAutoConfiguration.class))
           .run(
               context ->
-                  assertThat(context.getBean(RequestFieldsReader.class))
+                  assertThat(context)
+                      .hasSingleBean(RequestFieldsReader.class)
+                      .getBean(RequestFieldsReader.class)
                       .isSameAs(CompanyBeansAutoConfiguration.READER));
     }
+  }
+
+  /** Checks that each of the service's two beans is the only one of its type. */
+  private <A, B> void assertUsesServiceBeans(
+      ApplicationContextAssertProvider<?, ?> context,
+      Class<A> firstType,
+      A firstBean,
+      Class<B> secondType,
+      B secondBean) {
+    assertThat(context).hasSingleBean(firstType).getBean(firstType).isSameAs(firstBean);
+    assertThat(context).hasSingleBean(secondType).getBean(secondType).isSameAs(secondBean);
   }
 
   /** Returns a reader with the default settings. */
