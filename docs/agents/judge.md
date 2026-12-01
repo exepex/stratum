@@ -45,7 +45,8 @@ gets ("The judge pool") and which steps each review checks ("What the judge does
 
    For every review, the coordinator adds the owner's request, the owner's decisions from the implementer's brief
    and any judge check written under ST-AG-19. For the code review on Feature, it also adds the links to the
-   approved note and to the first verdict. It adds nothing else.
+   approved note and to the first verdict. For a review after a FAIL, it adds the links to every earlier verdict of
+   that step and to the owner's decision under "Rounds" point 3, if there is one. It adds nothing else.
 
 When there is no coordinator, the implementer asks the owner for the judge, and the owner starts it with this
 prompt, filled in the same way, with "the owner" in place of "the coordinator". The implementer may do the other
@@ -60,10 +61,19 @@ or replaces them.
 > You are the implementer for <item> in exepex/stratum, on the <Docs | Fix | Feature> track. The owner's request:
 > "<quote or link>". Read `AGENTS.md` and every file in `docs/agents/` in full, and follow them. The rules this item
 > touches most: <rule IDs>. The owner's decisions not yet written into a rule (ST-AG-13): <each decision with its
-> date, or none>. Checks added after earlier misses (ST-AG-19): <each, or none>. Answer design-note questions
+> date, or none>. Checks added after earlier misses (ST-AG-19): <the name of each check in the list below that
+> applies, and in full each check not yet in that list, or none>. Answer design-note questions
 > <1, 2 and 4 | 1 to 4 | none> before any code (ST-AG-16), review your
 > own change (ST-AG-17), write the Claims and ask the coordinator for the judge. No branch, commit or push before the
 > owner's go (ST-AG-11).
+
+These are the checks for that slot. The brief names each one that applies and does not copy it:
+
+- **Imports line.** For each auto-configuration the change adds, plant the fault "delete its line in
+  `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`" and show that a test fails.
+- **Static-analysis rules.** In tests, avoid the static-analysis bot's rules `java:S5778` (only one call that can throw
+  in an `assertThrows` lambda), `java:S1130` (no `throws` for an exception that cannot be thrown), `java:S5841` (check
+  for emptiness before `allMatch` or `doesNotContain`) and `java:S7467` (an unused caught exception is named `_`).
 
 ## The Claims
 
@@ -104,7 +114,9 @@ contradicts.
 2. **How is it built, and why this way?** What Stratum, Spring Boot or a library already provides, and whether it is
    reused; the simplest way and one alternative, with why it was not chosen; the existing class it is modelled on;
    its module and package, and why no package cycle results (ST-ENG-57); each key with its default and a real case
-   that changes it, a Spring Boot key first, and the Java customizer (ST-ENG-34).
+   that changes it, a Spring Boot key first, and the Java customizer (ST-ENG-34); when it builds or matches a URL
+   path, each Spring setting that changes that path, such as the context path, servlet path, actuator base path and
+   management port, and how each is handled and tested.
 3. **Is it safe and fast?** The eight parameters of ST-AG-14; the hostile inputs, each written as a test; for web
    code, the table of cases, each tested on both stacks (ADR 0025); each thread hop and how the logging and tracing
    context moves with it (ST-ENG-53); for code that parses, matches a regex or masks, the test with a large hostile
@@ -134,6 +146,8 @@ skips step 4: a text-only change needs no build (AGENTS.md, Build).
    (ST-AG-04), the judge accepts or rejects it with its own evidence. The judge reads the static-analysis bot's
    results in the pull request's GitHub checks. When the gate fails, the verdict is FAIL with that one finding, and
    the judge checks nothing else. A missing design note on Fix or Feature is a blocking finding that fails the gate.
+   From round 3 of a review step on, when the owner has not decided under [Rounds](#rounds) point 3, the verdict is FAIL
+   at the gate. The judge counts the round from the earlier verdicts of that step, leaving out FAILs at the gate.
 2. **Requirements and owner decisions.**
    - **Build the gap list first.** Read the owner's request and write your own list of every requirement in it,
      before reading the implementer's list. Then compare. A requirement that is neither met nor declared out of
@@ -222,13 +236,14 @@ Quote the implementer only where a claim is wrong. No praise and no summary of t
 
 1. After a FAIL, the implementer fixes each finding and shows the proof (commit, test, command output), or answers it
    with evidence that the requirement is already met. Disagreement without evidence is not an answer.
-2. A fresh judge for the same review step, given the earlier verdict, reviews once more at the new head commit, in a
+2. A fresh judge for the same review step, given the earlier verdicts, reviews once more at the new head commit, in a
    new comment. It accepts or rejects each fix and each answer with its own evidence. An answer is accepted only when
    the judge reproduces it.
 3. If findings remain after two rounds of one review step, the owner decides. Both sides' evidence goes to the
    owner; there is no third round, and the coordinator starts no judge on a new head commit until the owner has
    decided.
-4. A FAIL at the gate does not count as a round. Once the gate's finding is fixed, the next review is round 1.
+4. A FAIL at the gate does not count as a round. Once the gate's finding is fixed, the next review keeps the round
+   number that the gate FAIL had.
 
 ## Merging
 
